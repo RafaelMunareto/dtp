@@ -108,13 +108,13 @@ export function TravelForm({
   };
 
   return (
-    <div className="executive-surface-strong p-6 sm:p-8">
-      <div className="mb-6 flex items-start justify-between gap-4">
+    <div className="executive-surface-strong p-5 sm:p-6">
+      <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <span className="executive-kicker-light">
             {isEditing ? 'Edição em andamento' : 'Novo cadastro'}
           </span>
-          <h3 className="mt-3 text-2xl text-slate-950">
+          <h3 className="mt-2 text-xl text-slate-950">
             {isEditing ? 'Editar lançamento de transporte' : 'Cadastrar lançamento de transporte'}
           </h3>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
@@ -131,7 +131,7 @@ export function TravelForm({
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {error && (
           <div className="md:col-span-2 rounded-[22px] border border-red-200 bg-red-50/90 px-4 py-3 text-sm font-medium text-red-700">
             {error}

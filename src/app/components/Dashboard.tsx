@@ -13,6 +13,7 @@ import { ptBR } from 'date-fns/locale';
 import { TravelForm } from './TravelForm';
 import { TravelTable } from './TravelTable';
 import { api } from '../lib/api';
+import { buildUniqueTripSummaries } from '../lib/travel-report';
 
 interface DashboardProps {
   onLogout: () => void;
@@ -42,8 +43,8 @@ function getErrorMessage(error: unknown) {
 
 function ReportsTabLoading() {
   return (
-    <div className="space-y-6">
-      <div className="executive-surface p-6 sm:p-8">
+    <div className="space-y-4">
+      <div className="executive-surface p-4 sm:p-5">
         <div className="flex items-center gap-3 text-slate-700">
           <div className="h-3 w-3 rounded-full bg-sky-600 animate-pulse" />
           <span className="text-sm font-semibold">Carregando relatórios executivos...</span>
@@ -107,11 +108,12 @@ export function Dashboard({ onLogout }: DashboardProps) {
   }, []);
 
   const summary = useMemo(() => {
-    const totalKm = travels.reduce((sum, travel) => sum + travel.kmPercorridos, 0);
+    const uniqueTrips = buildUniqueTripSummaries(travels);
+    const totalKm = uniqueTrips.reduce((sum, trip) => sum + trip.kmPercorridos, 0);
     const totalCities = new Set(travels.map(travel => travel.cidadeDestino)).size;
     const totalDrivers = new Set(travels.map(travel => travel.motorista)).size;
     const currentMonthKey = format(new Date(), 'yyyy-MM');
-    const currentMonthTravels = travels.filter(travel => travel.data.startsWith(currentMonthKey)).length;
+    const currentMonthTravels = uniqueTrips.filter(trip => trip.data.startsWith(currentMonthKey)).length;
     const latestDate = travels.reduce<string | null>((latest, travel) => {
       if (!latest || travel.data > latest) {
         return travel.data;
@@ -277,25 +279,24 @@ export function Dashboard({ onLogout }: DashboardProps) {
   ];
 
   return (
-    <div className="px-4 py-5 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="px-3 py-4 sm:px-5 lg:px-6">
+      <div className="mx-auto max-w-7xl space-y-4">
         <header className="executive-hero">
-          <div className="relative z-10 p-7 sm:p-9 lg:p-10">
-            <div className="flex flex-col gap-8 xl:flex-row xl:items-start xl:justify-between">
-              <div className="max-w-3xl space-y-5">
+          <div className="relative z-10 p-5 sm:p-6 lg:p-7">
+            <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
+              <div className="max-w-3xl space-y-4">
                 <span className="executive-kicker">Central Operacional</span>
 
                 <div className="space-y-3">
-                  <h1 className="max-w-3xl text-4xl leading-[1.02] text-white sm:text-5xl">
+                  <h1 className="max-w-3xl text-3xl leading-tight text-white sm:text-4xl">
                     Sistema de Transporte de Pacientes
                   </h1>
-                  <p className="max-w-2xl text-base leading-7 text-slate-200/88 sm:text-lg">
-                    Um painel mais contemporâneo para acompanhar lançamentos, supervisionar a
-                    operação diária e preparar relatórios institucionais com mais clareza.
+                  <p className="max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
+                    Acompanhe lançamentos, operação diária e relatórios em uma interface mais direta.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2">
                   <div className="executive-pill text-white">
                     <Database className="h-4 w-4 text-sky-200" />
                     Base Neon conectada
@@ -311,16 +312,16 @@ export function Dashboard({ onLogout }: DashboardProps) {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 xl:min-w-[248px]">
-                <div className="executive-stat-card-dark px-5 py-4 text-white">
+              <div className="flex flex-col gap-2.5 xl:min-w-[228px]">
+                <div className="executive-stat-card-dark px-4 py-3.5 text-white">
                   <div className="text-xs font-bold uppercase tracking-[0.16em] text-slate-300">
                     Última referência
                   </div>
-                    <div className="mt-2 text-lg font-semibold">
-                      {summary.latestDate
-                        ? format(parseISO(summary.latestDate), "dd 'de' MMMM", { locale: ptBR })
-                        : 'Sem registros'}
-                    </div>
+                  <div className="mt-2 text-base font-semibold">
+                    {summary.latestDate
+                      ? format(parseISO(summary.latestDate), "dd 'de' MMMM", { locale: ptBR })
+                      : 'Sem registros'}
+                  </div>
                   <p className="mt-2 text-sm text-slate-300">
                     {summary.totalDrivers} motoristas com movimentação registrada.
                   </p>
@@ -336,20 +337,20 @@ export function Dashboard({ onLogout }: DashboardProps) {
               </div>
             </div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {heroStats.map((item) => {
                 const Icon = item.icon;
 
                 return (
-                  <div key={item.label} className="executive-stat-card-dark px-5 py-5 text-white">
+                  <div key={item.label} className="executive-stat-card-dark px-4 py-4 text-white">
                     <div className="flex items-center justify-between">
                       <div className="text-xs font-bold uppercase tracking-[0.16em] text-slate-300">
                         {item.label}
                       </div>
                       <Icon className="h-5 w-5 text-slate-200" />
                     </div>
-                    <div className="mt-4 text-3xl font-bold tracking-[-0.04em]">{item.value}</div>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">{item.description}</p>
+                    <div className="mt-3 text-2xl font-bold tracking-[-0.03em]">{item.value}</div>
+                    <p className="mt-1.5 text-sm leading-5 text-slate-300">{item.description}</p>
                   </div>
                 );
               })}
@@ -357,11 +358,11 @@ export function Dashboard({ onLogout }: DashboardProps) {
           </div>
         </header>
 
-        <section className="executive-surface px-4 py-4 sm:px-6">
+        <section className="executive-surface px-4 py-3 sm:px-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <span className="executive-kicker-light">Modo de Trabalho</span>
-              <h2 className="mt-3 text-2xl text-slate-950">Operação e inteligência da frota</h2>
+              <h2 className="mt-2 text-xl text-slate-950">Operação e inteligência da frota</h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
                 Alterne entre a área operacional de lançamentos e a leitura executiva dos
                 relatórios sem perder contexto.
@@ -371,10 +372,10 @@ export function Dashboard({ onLogout }: DashboardProps) {
             <div className="grid w-full max-w-3xl gap-3 sm:grid-cols-2">
               <button
                 onClick={() => setActiveTab('lancamentos')}
-                className={`rounded-[28px] border p-5 text-left transition ${
+                className={`rounded-2xl border p-4 text-left transition ${
                   activeTab === 'lancamentos'
-                    ? 'border-slate-950 bg-slate-950 text-white shadow-[0_24px_52px_rgba(15,23,42,0.22)]'
-                    : 'border-slate-200/80 bg-white/90 text-slate-700 shadow-[0_14px_34px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white'
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -433,10 +434,10 @@ export function Dashboard({ onLogout }: DashboardProps) {
 
               <button
                 onClick={() => setActiveTab('relatorios')}
-                className={`rounded-[28px] border p-5 text-left transition ${
+                className={`rounded-2xl border p-4 text-left transition ${
                   activeTab === 'relatorios'
-                    ? 'border-slate-950 bg-slate-950 text-white shadow-[0_24px_52px_rgba(15,23,42,0.22)]'
-                    : 'border-slate-200/80 bg-white/90 text-slate-700 shadow-[0_14px_34px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white'
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -503,12 +504,12 @@ export function Dashboard({ onLogout }: DashboardProps) {
         )}
 
         {activeTab === 'lancamentos' ? (
-          <section className="space-y-6">
-            <div className="executive-surface px-6 py-6 sm:px-8">
+          <section className="space-y-4">
+            <div className="executive-surface px-5 py-5 sm:px-6">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <span className="executive-kicker-light">Registro Operacional</span>
-                  <h2 className="mt-3 text-2xl text-slate-950">
+                  <h2 className="mt-2 text-xl text-slate-950">
                     {editingTravel ? 'Edição de lançamento' : 'Base de lançamentos'}
                   </h2>
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
